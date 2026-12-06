@@ -96,3 +96,12 @@ footer i { margin-right: 7px; }
   .results > p { padding-left: 0; }
   .tips { gap: 10px; margin-top: 18px; }
 }
+#deep { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--border); }
+#deep summary { cursor: pointer; color: var(--accent); }
+#deep p { color: var(--muted); margin: 8px 0; }
+#cloud-report { margin-top: 9px; overflow-wrap: anywhere; }
+button:disabled { opacity: .65; cursor: wait; }
+.verification { margin-top: 13px; }
+.verification summary { cursor: pointer; color: var(--accent); }
+.verification p { margin-block: 6px; }
+.verification button { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; background: #1a2a3a; color: var(--text); }

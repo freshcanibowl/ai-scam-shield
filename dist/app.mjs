@@ -1,4 +1,5 @@
 import { analyze, samples } from './scanner.mjs';
+import { redact, deepScan } from './cloud.mjs';
 
 const icons = {
   shield: '<path d="M12 2c3 2.5 6 3.5 9 4v5c0 5-3.5 9-9 11-5.5-2-9-6-9-11V6c3-.5 6-1.5 9-4Z"/><path d="m9 12 2 2 4-4"/>',
@@ -31,8 +32,23 @@ const placeholders = {
 };
 const drafts = { message: '', website: '', email: '' };
 let mode = 'message';
+const deep = document.querySelector('#deep');
+const cloudInput = document.querySelector('#cloud-content');
+const cloudReport = document.querySelector('#cloud-report');
+const cloudButton = document.querySelector('#run-cloud');
+let cloudEnabled = false;
+let scanVersion = 0;
+
+fetch('./api/capabilities').then(response => response.ok && response.json())
+  .then(config => { cloudEnabled = config?.cloud === true; }).catch(() => {});
+
 
 function reset() {
+  scanVersion++;
+  deep.hidden = true;
+  deep.open = false;
+  cloudInput.value = '';
+  cloudReport.replaceChildren();
   error.hidden = true;
   input.removeAttribute('aria-invalid');
   report.replaceChildren(document.querySelector('#empty').content.cloneNode(true));
@@ -82,6 +98,10 @@ document.querySelector('form').addEventListener('submit', event => {
     if (!value) throw new Error('Paste some content to start the scan.');
     const { level, findings } = analyze(value, mode);
     reset();
+    if (cloudEnabled) {
+      cloudInput.value = redact(value);
+      deep.hidden = false;
+    }
     const [label, guidance] = verdicts[level];
     const summary = element('div', '', 'verdict ' + level);
     summary.append(element('h3', label), element('p', guidance));
@@ -96,6 +116,23 @@ document.querySelector('form').addEventListener('submit', event => {
       }
       report.append(list);
     }
+    if (level !== 'low') {
+      const verification = element('details', '', 'verification');
+      verification.append(element('summary', 'Verify with official support'));
+      const template = 'I received a request that claims to come from your organization. Can you confirm whether any action is required on my account? I will verify through this official channel.';
+      const copy = element('button', 'Copy verification message');
+      copy.type = 'button';
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(template);
+          copy.textContent = 'Copied';
+        } catch {
+          copy.textContent = 'Select and copy the message above';
+        }
+      });
+      verification.append(element('p', template), copy);
+      report.append(verification);
+    }
     report.append(element('p', 'This assessment uses content patterns. Website ownership and reputation require independent verification.', 'assessment-note'));
     if (matchMedia('(max-width: 760px)').matches) document.querySelector('.results').scrollIntoView({ block: 'start' });
   } catch (problem) {
@@ -103,6 +140,32 @@ document.querySelector('form').addEventListener('submit', event => {
     error.hidden = false;
     input.setAttribute('aria-invalid', 'true');
     input.focus();
+  }
+});
+cloudButton.addEventListener('click', async () => {
+  const content = cloudInput.value.trim();
+  if (!content) {
+    cloudReport.textContent = 'Enter some content to analyze.';
+    return;
+  }
+  const version = scanVersion;
+  cloudButton.disabled = true;
+  cloudReport.textContent = 'Analyzing…';
+  try {
+    const result = await deepScan(mode, content);
+    if (version !== scanVersion) return;
+    if (result.status !== 'ok') throw new Error();
+    const { risk, tactics, evidence, steps } = result.report;
+    const list = element('ul', '', 'findings');
+    for (const item of evidence) list.append(element('li', item.quote + ' — ' + item.reason));
+    const actions = element('ol', '');
+    for (const step of steps) actions.append(element('li', step));
+    cloudReport.replaceChildren(element('h4', 'Cloud assessment — ' + verdicts[risk][0]), list, actions);
+    if (tactics.length) cloudReport.insertBefore(element('p', 'Tactics — ' + tactics.join(', ')), list);
+  } catch {
+    if (version === scanVersion) cloudReport.textContent = 'Cloud analysis is unavailable. Your local assessment is still above.';
+  } finally {
+    cloudButton.disabled = false;
   }
 });
 reset();

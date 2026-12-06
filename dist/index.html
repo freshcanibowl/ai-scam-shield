@@ -39,6 +39,13 @@
       <h2 id="result-heading"><i data-icon="bars"></i>Analysis results</h2>
       <p>See the risk assessment and what you can do next.</p>
       <div id="report" aria-live="polite"></div>
+      <details id="deep" hidden>
+        <summary>Optional cloud analysis</summary>
+        <p>Review the exact text sent to OpenAI. Automatic redaction can miss sensitive details. Edit the text before sending.</p>
+        <textarea id="cloud-content" aria-label="Cloud submission preview" maxlength="12000"></textarea>
+        <button type="button" class="analyze" id="run-cloud">Send for analysis</button>
+        <div id="cloud-report" aria-live="polite"></div>
+      </details>
       <template id="empty">
         <div class="empty">
           <div class="rings"><i data-icon="shield"></i></div>
@@ -58,6 +65,6 @@
     </div>
   </section>
 </main>
-<footer><i data-icon="lock"></i>Scans run on your device. Links are inspected as text.</footer>
+<footer><i data-icon="lock"></i>Initial scans run on your device. Cloud analysis is optional when available.</footer>
 </body>
 </html>

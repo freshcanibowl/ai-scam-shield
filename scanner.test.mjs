@@ -21,3 +21,8 @@ test('website scanner extracts the actual destination after user information', (
   assert.equal(result.findings[0].evidence, '192.0.2.1');
   assert.throws(() => analyze('Send money now', 'website'));
 });
+
+test('verdict manipulation is surfaced as evidence', () => {
+  const [, mode, content] = samples.find(([label]) => label === 'Verdict manipulation');
+  assert.ok(analyze(content, mode).findings.some(item => item.title === 'Attempt to influence the verdict'));
+});

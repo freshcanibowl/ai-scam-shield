@@ -1,13 +1,39 @@
 # AI Scam Shield
 
-PromptWars 2026 project. Paste suspicious messages, offers, emails or website addresses to see a risk tier, the evidence behind it and practical next steps.
+A PromptWars 2026 tool for checking suspicious messages, offers, email and links. It shows the signals behind a risk tier and offers safer next steps.
 
-The text classifier uses smoothed word occurrence frequencies learned from a small set of synthetic scam and everyday messages. It combines its signals with explainable rules. Website mode checks URL structure, including misleading user information, encoded hostnames and shorteners. It does not connect to submitted sites. Analysis runs in the browser without an API key or storage.
+[Public demo](https://ai-scam-shield-promptwars.freshcanibowl.chatgpt.site)
 
-Risk tiers are heuristic and can miss scams or flag legitimate content. The model has not been validated on a representative real-world dataset, and the tool does not check live website reputation or ownership.
+## Architecture
 
-## Run and test
+```mermaid
+flowchart LR
+    A[Submitted content] --> B[Browser classifier and URL rules]
+    B --> C[Local risk tier, evidence and guidance]
+    C --> D[Optional editable redaction preview]
+    D -->|Explicit approval| E[Same-origin FastAPI endpoint]
+    E --> F[OpenAI, structured assessment]
+    F --> G[Schema and verbatim evidence checks]
+    G --> H[Separate cloud assessment]
+    E -->|Unavailable| C
+    G -->|Invalid output| C
+```
 
-- Run `python3 -m http.server 3000 --directory dist` and open `http://localhost:3000` for development.
-- Run `node --test` for the scanner checks.
-- Deploy the `dist` directory as a static site.
+Plain HTML, CSS and JavaScript run the local scanner. FastAPI serves the same UI and optionally calls OpenAI using a server-side key. JSON separates submitted evidence from the system instructions, the model has no tools, and FastAPI validates returned fields and quotes. Cloud output appears alongside the local assessment so it cannot overwrite it.
+
+## Run
+
+```sh
+python -m pip install -r requirements.txt
+uvicorn main:app --port 3000
+```
+
+Open `http://localhost:3000`. When the server is configured with an OpenAI key, users can review and explicitly send an editable redacted copy for deeper analysis. The static `dist` directory also runs on a static host using local analysis.
+
+Run `node --test` and `python -m unittest test_api` to check the scanner and API. The API tests mock the model provider.
+
+## Demo and limits
+
+Try bank KYC impersonation, customs extortion, UPI task fraud or the verdict manipulation example. The latter combines a credential request with text that tries to instruct the analyzer.
+
+The local classifier learns word frequencies from a small synthetic corpus and has no representative accuracy benchmark. Website checks inspect address structure with no network access to submitted URLs. Redaction is best effort. The app does not persist submissions, and data sent for cloud analysis is subject to the provider’s data policies. Prompt separation and validation reduce injection risk, while model interpretations can still be wrong.
