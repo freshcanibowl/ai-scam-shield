@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check suspicious messages, links, and emails with a private, browser-based scam scanner.">
+<title>AI Scam Shield</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+<body>
+<header><nav>
+  <a class="brand" href="#scanner"><i data-icon="shield"></i>AI Scam Shield</a>
+  <div class="nav-links">
+    <a class="active" href="#scanner"><i data-icon="search"></i>Scanner</a>
+    <a href="#guide"><i data-icon="book"></i>Safety Guide</a>
+  </div>
+</nav></header>
+<main id="scanner">
+  <section class="hero">
+    <h1>Think before you <em>click.</em></h1>
+    <p>Analyze messages, websites, and emails with AI to spot scams, phishing, and other online threats.</p>
+  </section>
+  <div class="workspace">
+    <section class="panel">
+      <h2><i data-icon="search"></i>Scan content</h2>
+      <p>Paste a message, link, or email below to check for red flags.</p>
+      <form>
+        <div class="modes" role="group" aria-label="Content type">
+          <button type="button" data-mode="message" aria-pressed="true"><i data-icon="message"></i>Message</button>
+          <button type="button" data-mode="website" aria-pressed="false"><i data-icon="link"></i>Website</button>
+          <button type="button" data-mode="email" aria-pressed="false"><i data-icon="email"></i>Email</button>
+        </div>
+        <textarea id="content" aria-label="Content to analyze" aria-describedby="error" maxlength="12000" spellcheck="false" placeholder="Paste the message text here (e.g., a suspicious SMS, DM, or chat message)…"></textarea>
+        <p id="error" role="alert" hidden></p>
+        <button class="analyze" type="submit"><i data-icon="spark"></i>Analyze content</button>
+      </form>
+      <div class="examples"><span>Try an example</span><div id="examples"></div></div>
+    </section>
+    <section class="panel results" aria-labelledby="result-heading">
+      <h2 id="result-heading"><i data-icon="bars"></i>Analysis results</h2>
+      <p>See the risk assessment and what you can do next.</p>
+      <div id="report" aria-live="polite"></div>
+      <template id="empty">
+        <div class="empty">
+          <div class="rings"><i data-icon="shield"></i></div>
+          <h3>Ready to scan.</h3>
+          <p>Add a message, website, or email and click<br class="desktop"> “Analyze content” to get a risk assessment.</p>
+        </div>
+      </template>
+    </section>
+  </div>
+  <section id="guide">
+    <h2>Stay one step <em>ahead.</em></h2>
+    <p>Simple, practical ways to avoid scams and keep your information safe online.</p>
+    <div class="tips">
+      <article><i data-icon="shield"></i><div><h3>Be cautious with links.</h3><p>Open the official app or website directly when a message asks you to click.</p></div></article>
+      <article><i data-icon="email"></i><div><h3>Verify the sender.</h3><p>Contact the sender using an address or phone number you already trust.</p></div></article>
+      <article><i data-icon="lock"></i><div><h3>Keep your information private.</h3><p>Keep passwords and verification codes to yourself, even if a message seems official.</p></div></article>
+    </div>
+  </section>
+</main>
+<footer><i data-icon="lock"></i>Scans run on your device. Links are inspected as text.</footer>
+</body>
+</html>
