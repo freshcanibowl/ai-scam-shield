@@ -2,7 +2,9 @@
 
 A PromptWars 2026 tool for checking suspicious messages, offers, email and links. It shows the signals behind a risk tier and offers safer next steps.
 
-[Public demo](https://ai-scam-shield-promptwars.freshcanibowl.chatgpt.site)
+[Public demo on Vercel](https://ai-scam-shield-kappa-woad.vercel.app/)
+
+The public demo runs the local scanner. The optional FastAPI service requires a server-side OpenAI key. The Supabase schema in `supabase/schema.sql` defines a private knowledge base with separate tables for pending reports and reviewed scam patterns. The live scanner does not yet query this database.
 
 ## Architecture
 
